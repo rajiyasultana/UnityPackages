@@ -1,45 +1,47 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Core.Interfaces;
 
-namespace Core.Services;
-
-/// <summary>
-/// Calculator service implementing business logic
-/// Follows Dependency Inversion, Open/Closed, and DRY principles
-/// </summary>
-public class CalculatorService : ICalculatorService
+namespace Core.Services
 {
-    private readonly Dictionary<string, ICalculatorOperation> _operations;
-
     /// <summary>
-    /// Constructor with dependency injection (Dependency Inversion Principle)
+    /// Calculator service implementing business logic
+    /// Follows Dependency Inversion, Open/Closed, and DRY principles
     /// </summary>
-    public CalculatorService(IEnumerable<ICalculatorOperation> operations)
+    public class CalculatorService : ICalculatorService
     {
-        // DRY: Single place to manage operations
-        _operations = operations.ToDictionary(op => op.OperatorType, op => op);
-    }
+        private readonly Dictionary<string, ICalculatorOperation> _operations;
 
-    public T Calculate<T>(string operation, T[] operands) where T : struct
-    {
-        if (string.IsNullOrWhiteSpace(operation))
+        /// <summary>
+        /// Constructor with dependency injection (Dependency Inversion Principle)
+        /// </summary>
+        public CalculatorService(IEnumerable<ICalculatorOperation> operations)
         {
-            throw new ArgumentException("Operation cannot be null or empty", nameof(operation));
+            // DRY: Single place to manage operations
+            _operations = operations.ToDictionary(op => op.OperatorType, op => op);
         }
 
-        if (!_operations.ContainsKey(operation))
+        public T Calculate<T>(string operation, T[] operands) where T : struct
         {
-            throw new InvalidOperationException(
-                $"Unsupported operation: {operation}. Supported operations: {string.Join(", ", _operations.Keys)}");
+            if (string.IsNullOrWhiteSpace(operation))
+            {
+                throw new ArgumentException("Operation cannot be null or empty", nameof(operation));
+            }
+
+            if (!_operations.ContainsKey(operation))
+            {
+                throw new InvalidOperationException(
+                    $"Unsupported operation: {operation}. Supported operations: {string.Join(", ", _operations.Keys)}");
+            }
+
+            // Open/Closed: Adding new operations doesn't require modifying this method
+            return _operations[operation].Execute<T>(operands);
         }
 
-        // Open/Closed: Adding new operations doesn't require modifying this method
-        return _operations[operation].Execute<T>(operands);
-
-
-    }
-
-    public IEnumerable<string> GetSupportedOperations()
-    {
-        return _operations.Keys.OrderBy(k => k);
+        public IEnumerable<string> GetSupportedOperations()
+        {
+            return _operations.Keys.OrderBy(k => k);
+        }
     }
 }

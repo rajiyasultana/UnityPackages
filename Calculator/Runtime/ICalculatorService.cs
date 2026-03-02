@@ -1,10 +1,13 @@
-namespace Core.Interfaces;
+using System.Collections.Generic;
 
-/// <summary>
-/// Interface for the calculator service (Dependency Inversion Principle)
-/// </summary>
-public interface ICalculatorService
+namespace Core.Interfaces
 {
-    T Calculate<T>(string operation, params T[] operands) where T : struct;
-    IEnumerable<string> GetSupportedOperations();
+    /// <summary>
+    /// Interface for the calculator service (Dependency Inversion Principle)
+    /// </summary>
+    public interface ICalculatorService
+    {
+        T Calculate<T>(string operation, params T[] operands) where T : struct;
+        IEnumerable<string> GetSupportedOperations();
+    }
 }
